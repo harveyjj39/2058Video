@@ -1,0 +1,1527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Climate Crisis Game Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: #fff;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .screen {
+            display: none;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        /* Home Screen */
+        .home-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            text-align: center;
+        }
+
+        .home-title {
+            font-size: 4em;
+            margin-bottom: 20px;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.5);
+        }
+
+        .home-subtitle {
+            font-size: 1.5em;
+            margin-bottom: 50px;
+            opacity: 0.9;
+        }
+
+        .player-selection {
+            background: rgba(0,0,0,0.4);
+            padding: 40px;
+            border-radius: 20px;
+            margin-bottom: 30px;
+        }
+
+        .player-selection h2 {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .player-count-display {
+            font-size: 4em;
+            font-weight: bold;
+            color: #ffd700;
+            margin: 20px 0;
+        }
+
+        .slider-container {
+            width: 400px;
+            margin: 0 auto;
+        }
+
+        .player-slider {
+            width: 100%;
+            height: 15px;
+            border-radius: 10px;
+            background: rgba(255,255,255,0.2);
+            outline: none;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+
+        .player-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            cursor: pointer;
+            border: 3px solid #ffd700;
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.6);
+        }
+
+        .player-slider::-moz-range-thumb {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            cursor: pointer;
+            border: 3px solid #ffd700;
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.6);
+        }
+
+        .slider-labels {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+            font-size: 1.2em;
+            opacity: 0.7;
+        }
+
+        .start-game-btn {
+            background: linear-gradient(135deg, #4CAF50, #66BB6A);
+            color: white;
+            border: none;
+            padding: 20px 60px;
+            font-size: 1.5em;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            font-weight: bold;
+        }
+
+        .start-game-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+        }
+
+        .start-game-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Stats Screen */
+        .stats-screen {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .stats-title {
+            text-align: center;
+            font-size: 3em;
+            margin-bottom: 50px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .country-stats {
+            background: linear-gradient(135deg, #2e7d32 0%, #388e3c 100%);
+            padding: 30px;
+            border-radius: 15px;
+            border: 3px solid rgba(255,255,255,0.3);
+            transition: all 0.5s ease;
+        }
+
+        .country-stats.inactive {
+            background: linear-gradient(135deg, #555 0%, #666 100%);
+            opacity: 0.5;
+        }
+
+        .country-stats.randomizing {
+            animation: randomize 0.1s ease-in-out;
+        }
+
+        @keyframes randomize {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+
+        .country-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .country-name {
+            font-size: 2em;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .country-stat-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .country-stat-box {
+            background: rgba(0,0,0,0.4);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .country-stat-label {
+            font-size: 1em;
+            opacity: 0.8;
+            margin-bottom: 8px;
+        }
+
+        .country-stat-value {
+            font-size: 2.5em;
+            font-weight: bold;
+        }
+
+        .continue-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 20px 60px;
+            font-size: 1.5em;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            display: block;
+            margin: 0 auto;
+        }
+
+        .continue-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+        }
+
+        /* Game Screen */
+        header {
+            text-align: center;
+            padding: 20px 0;
+            background: rgba(0,0,0,0.3);
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .round-tracker {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            margin: 20px 0;
+            padding: 15px;
+            background: rgba(0,0,0,0.2);
+            border-radius: 10px;
+        }
+
+        .round-cell {
+            width: 80px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.1em;
+            border-radius: 5px;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .round-cell.start {
+            background: linear-gradient(135deg, #4CAF50, #66BB6A);
+            color: white;
+            font-size: 0.9em;
+        }
+
+        .round-cell.end {
+            background: linear-gradient(135deg, #f44336, #e57373);
+            color: white;
+            font-size: 0.9em;
+        }
+
+        .round-cell.round {
+            background: #666;
+            color: #999;
+        }
+
+        .round-cell.round.completed {
+            background: #1a1a1a;
+            color: #555;
+            border-color: #333;
+        }
+
+        .round-cell.round.current {
+            background: linear-gradient(135deg, #ffd700, #ffed4e);
+            color: #000;
+            transform: scale(1.1);
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.6);
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+
+        .global-board {
+            background: rgba(0,0,0,0.4);
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .temp-gauge {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .temp-display {
+            font-size: 3em;
+            font-weight: bold;
+            color: #ff6b6b;
+            text-shadow: 0 0 10px #ff6b6b;
+            margin-bottom: 15px;
+        }
+
+        .temp-bar {
+            width: 400px;
+            height: 30px;
+            background: #333;
+            border-radius: 15px;
+            overflow: hidden;
+            margin: 10px auto;
+            border: 2px solid #fff;
+        }
+
+        .temp-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4CAF50, #FFC107, #ff6b6b);
+            transition: width 0.5s ease;
+        }
+
+        .ozone-display {
+            text-align: center;
+        }
+
+        .ozone-chart {
+            position: relative;
+            width: 150px;
+            height: 150px;
+            margin: 15px auto;
+        }
+
+        .ozone-circle {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: conic-gradient(#4ecdc4 0deg, #4ecdc4 0deg, #333 0deg);
+            transition: background 0.5s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 20px rgba(78, 205, 196, 0.5);
+        }
+
+        .ozone-inner {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: rgba(0,0,0,0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+        }
+
+        .ozone-value {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #4ecdc4;
+        }
+
+        .ozone-label {
+            font-size: 0.8em;
+            color: #4ecdc4;
+            opacity: 0.8;
+        }
+
+        .players-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .player-board {
+            background: linear-gradient(135deg, #2e7d32 0%, #388e3c 100%);
+            padding: 15px;
+            border-radius: 10px;
+            border: 3px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .player-board.inactive {
+            background: linear-gradient(135deg, #555 0%, #666 100%);
+            opacity: 0.5;
+        }
+
+        .player-board.active {
+            border-color: #ffd700;
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+        }
+
+        .player-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .player-name {
+            font-size: 1.5em;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .sustainability-score {
+            font-size: 1.2em;
+            color: #ffd700;
+            background: rgba(0, 0, 0, 0.6);
+            padding: 8px 15px;
+            border-radius: 8px;
+        }
+
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        .stat {
+            background: rgba(0,0,0,0.4);
+            padding: 10px;
+            border-radius: 5px;
+            text-align: center;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            opacity: 0.8;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-size: 1.8em;
+            font-weight: bold;
+        }
+
+        .stat-change {
+            font-size: 1.2em;
+            margin-left: 5px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .stat-change.show {
+            opacity: 1;
+        }
+
+        .stat-change.positive {
+            color: #4CAF50;
+        }
+
+        .stat-change.negative {
+            color: #ff6b6b;
+        }
+
+        .cards-section {
+            background: rgba(0,0,0,0.4);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+
+        .cards-title {
+            font-size: 1.5em;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .cards-container {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 15px;
+            border-radius: 10px;
+            width: 200px;
+            cursor: pointer;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border: 2px solid rgba(255,255,255,0.3);
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+        }
+
+        .card.disaster {
+            background: linear-gradient(135deg, #ff6b6b 0%, #c92a2a 100%);
+        }
+
+        .card.grace {
+            background: linear-gradient(135deg, #4CAF50 0%, #2e7d32 100%);
+        }
+
+        .card.policy {
+            background: linear-gradient(135deg, #2196F3 0%, #1565C0 100%);
+        }
+
+        .card-name {
+            font-size: 1.2em;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .card-description {
+            font-size: 0.9em;
+            margin-bottom: 10px;
+            opacity: 0.9;
+        }
+
+        .card-cost {
+            font-size: 0.85em;
+            color: #ffd700;
+            margin-bottom: 5px;
+        }
+
+        .card-effect {
+            font-size: 0.85em;
+            color: #4ecdc4;
+        }
+
+        .controls {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.2em;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .message {
+            background: rgba(0,0,0,0.6);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 1.2em;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .game-over {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0,0,0,0.95);
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            z-index: 1000;
+            display: none;
+            border: 3px solid #ffd700;
+        }
+
+        .game-over.show {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
+            to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+        }
+
+        .game-over h2 {
+            font-size: 3em;
+            margin-bottom: 20px;
+        }
+
+        .winner-name {
+            color: #ffd700;
+            font-size: 2.5em;
+            margin: 20px 0;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .phase-indicator {
+            text-align: center;
+            font-size: 1.5em;
+            color: #ffd700;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <script>
+        const selectedPlayerCount = 4;
+        
+        const allCountries = [
+            { name: 'China', country: 'CN', gdp: 6, environment: 5, approval: 7, emissions: 8 },
+            { name: 'America', country: 'US', gdp: 8, environment: 4, approval: 6, emissions: 7 },
+            { name: 'Russia', country: 'RU', gdp: 5, environment: 6, approval: 5, emissions: 9 },
+            { name: 'India', country: 'IN', gdp: 4, environment: 7, approval: 8, emissions: 6 }
+        ];
+
+        const gameState = {
+            round: 1,
+            maxRounds: 2,
+            temperature: 1.0,
+            ozoneLayer: 20,
+            phase: 0,
+            currentPlayer: 0,
+            players: [],
+            gameStarted: false
+        };
+
+        function handleStartGame() {
+            // Set up players (all 4)
+            gameState.players = allCountries.map(c => ({...c}));
+            
+            document.getElementById('homeScreen').classList.remove('active');
+            document.getElementById('statsScreen').classList.add('active');
+            
+            const grid = document.getElementById('statsGrid');
+            grid.innerHTML = '';
+            
+            allCountries.forEach((country, index) => {
+                const card = document.createElement('div');
+                card.className = 'country-stats';
+                card.id = `country-${index}`;
+                card.innerHTML = `
+                    <div class="country-header">
+                        <div class="country-name">${country.name}</div>
+                    </div>
+                    <div class="country-stat-grid">
+                        <div class="country-stat-box">
+                            <div class="country-stat-label">GDP</div>
+                            <div class="country-stat-value" id="stat-gdp-${index}">${country.gdp}</div>
+                        </div>
+                        <div class="country-stat-box">
+                            <div class="country-stat-label">Environment</div>
+                            <div class="country-stat-value" id="stat-env-${index}">${country.environment}</div>
+                        </div>
+                        <div class="country-stat-box">
+                            <div class="country-stat-label">Approval</div>
+                            <div class="country-stat-value" id="stat-app-${index}">${country.approval}</div>
+                        </div>
+                        <div class="country-stat-box">
+                            <div class="country-stat-label">Emissions</div>
+                            <div class="country-stat-value" id="stat-emis-${index}">${country.emissions}</div>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+
+            animateRandomStats();
+        }
+
+        function animateRandomStats() {
+            let iterations = 0;
+            const maxIterations = 20;
+            
+            const interval = setInterval(() => {
+                for (let i = 0; i < 4; i++) {
+                    const card = document.getElementById(`country-${i}`);
+                    if (card) {
+                        card.classList.add('randomizing');
+                        
+                        setTimeout(() => {
+                            card.classList.remove('randomizing');
+                        }, 100);
+                        
+                        if (iterations < maxIterations - 1) {
+                            document.getElementById(`stat-gdp-${i}`).textContent = Math.floor(Math.random() * 10);
+                            document.getElementById(`stat-env-${i}`).textContent = Math.floor(Math.random() * 10);
+                            document.getElementById(`stat-app-${i}`).textContent = Math.floor(Math.random() * 10);
+                            document.getElementById(`stat-emis-${i}`).textContent = Math.floor(Math.random() * 10);
+                        } else {
+                            document.getElementById(`stat-gdp-${i}`).textContent = allCountries[i].gdp;
+                            document.getElementById(`stat-env-${i}`).textContent = allCountries[i].environment;
+                            document.getElementById(`stat-app-${i}`).textContent = allCountries[i].approval;
+                            document.getElementById(`stat-emis-${i}`).textContent = allCountries[i].emissions;
+                        }
+                    }
+                }
+                
+                iterations++;
+                if (iterations >= maxIterations) {
+                    clearInterval(interval);
+                }
+            }, 100);
+        }
+
+        function continueToGame() {
+            document.getElementById('statsScreen').classList.remove('active');
+            document.getElementById('gameScreen').classList.add('active');
+            
+            renderPlayers();
+            updateGlobalStats();
+        }
+
+        function updateRoundTracker() {
+            const rounds = document.querySelectorAll('.round-cell.round');
+            rounds.forEach((cell, index) => {
+                const roundNum = index + 1;
+                cell.classList.remove('current', 'completed');
+                
+                if (roundNum < gameState.round) {
+                    cell.classList.add('completed');
+                } else if (roundNum === gameState.round) {
+                    cell.classList.add('current');
+                }
+            });
+        }
+
+        function renderPlayers() {
+            const grid = document.getElementById('playersGrid');
+            grid.innerHTML = '';
+            
+            allCountries.forEach((country, index) => {
+                const player = gameState.players[index];
+                const sustainability = player.gdp + player.environment + player.approval;
+                const isActive = index === gameState.currentPlayer && gameState.phase === 3;
+                
+                const board = document.createElement('div');
+                board.className = `player-board ${isActive ? 'active' : ''}`;
+                board.innerHTML = `
+                    <div class="player-header">
+                        <div class="player-name">
+                            <span>${country.name}</span>
+                        </div>
+                        <div class="sustainability-score">★ ${sustainability}</div>
+                    </div>
+                    <div class="stat-grid">
+                        <div class="stat">
+                            <div class="stat-label">GDP</div>
+                            <div class="stat-value">
+                                <span id="gdp-${index}">${player.gdp}</span>
+                                <span class="stat-change" id="gdp-change-${index}"></span>
+                            </div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-label">Environment</div>
+                            <div class="stat-value">
+                                <span id="env-${index}">${player.environment}</span>
+                                <span class="stat-change" id="env-change-${index}"></span>
+                            </div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-label">Approval</div>
+                            <div class="stat-value">
+                                <span id="app-${index}">${player.approval}</span>
+                                <span class="stat-change" id="app-change-${index}"></span>
+                            </div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-label">Emissions</div>
+                            <div class="stat-value" style="color: #ff6b6b;">
+                                <span id="emis-${index}">${player.emissions}</span>
+                                <span class="stat-change" id="emis-change-${index}"></span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(board);
+            });
+        }
+
+        function updateStat(playerIndex, stat, newValue) {
+            const player = gameState.players[playerIndex];
+            const oldValue = player[stat];
+            const change = newValue - oldValue;
+            
+            player[stat] = newValue;
+            
+            const statElement = document.getElementById(`${stat.substring(0, 3)}-${playerIndex}`);
+            if (statElement) {
+                statElement.textContent = newValue;
+            }
+            
+            if (change !== 0) {
+                const changeElement = document.getElementById(`${stat.substring(0, 3)}-change-${playerIndex}`);
+                if (changeElement) {
+                    changeElement.textContent = change > 0 ? `+${change}` : change;
+                    changeElement.className = `stat-change ${change > 0 ? 'positive' : 'negative'} show`;
+                    
+                    setTimeout(() => {
+                        changeElement.classList.remove('show');
+                    }, 2000);
+                }
+            }
+        }
+
+        function updateGlobalStats() {
+            document.getElementById('tempDisplay').textContent = gameState.temperature.toFixed(1) + '°C';
+            document.getElementById('ozoneValue').textContent = gameState.ozoneLayer;
+            
+            const tempPercent = ((gameState.temperature - 1.0) / 0.5) * 100;
+            document.getElementById('tempFill').style.width = Math.min(tempPercent, 100) + '%';
+            
+            const ozonePercent = (gameState.ozoneLayer / 20) * 100;
+            const degrees = (ozonePercent / 100) * 360;
+            const circle = document.getElementById('ozoneCircle');
+            circle.style.background = `conic-gradient(#4ecdc4 0deg, #4ecdc4 ${degrees}deg, #333 ${degrees}deg)`;
+            
+            updateRoundTracker();
+        }
+
+        function showMessage(text) {
+            document.getElementById('message').textContent = text;
+        }
+
+        function showPhase(text) {
+            document.getElementById('phaseIndicator').textContent = text;
+        }
+
+        function showDisasterCard() {
+            const card = { name: 'Heat Wave', desc: 'Extreme temperatures damage infrastructure', effect: 'All: -2 ENV | High emissions: -2 GDP' };
+            
+            const container = document.getElementById('eventCardsContainer');
+            container.innerHTML = `
+                <div class="card disaster">
+                    <div class="card-name">${card.name}</div>
+                    <div class="card-description">${card.desc}</div>
+                    <div class="card-effect">${card.effect}</div>
+                </div>
+            `;
+            
+            document.getElementById('eventCards').style.display = 'block';
+            
+            setTimeout(() => {
+                gameState.players.forEach((player, i) => {
+                    updateStat(i, 'environment', Math.max(0, player.environment - 2));
+                    if (player.emissions > 7) {
+                        updateStat(i, 'gdp', Math.max(0, player.gdp - 2));
+                    }
+                });
+            }, 1000);
+        }
+
+        function showGraceCard() {
+            const card = { name: 'Climate Fund', desc: 'International aid boosts economy', effect: 'All: +2 GDP' };
+            
+            const container = document.getElementById('eventCardsContainer');
+            container.innerHTML += `
+                <div class="card grace">
+                    <div class="card-name">${card.name}</div>
+                    <div class="card-description">${card.desc}</div>
+                    <div class="card-effect">${card.effect}</div>
+                </div>
+            `;
+            
+            setTimeout(() => {
+                gameState.players.forEach((player, i) => {
+                    updateStat(i, 'gdp', Math.min(10, player.gdp + 2));
+                });
+            }, 1500);
+        }
+
+        function showPolicyCards() {
+            const policies = [
+                { name: 'Solar Farm', cost: 'Cost: 4 GDP, 2 APP', effect: '-3 EMIS, +2 GDP/round (3 rounds)' },
+                { name: 'Carbon Tax', cost: 'Cost: 2 GDP, 3 APP', effect: '-4 EMIS, +2 GDP/round' },
+                { name: 'Green Subsidy', cost: 'Cost: 3 GDP, 1 APP', effect: '-2 EMIS, +2 ENV' }
+            ];
+            
+            const container = document.getElementById('policyCards');
+            container.innerHTML = '';
+            
+            policies.forEach((policy, i) => {
+                const card = document.createElement('div');
+                card.className = 'card policy';
+                card.innerHTML = `
+                    <div class="card-name">${policy.name}</div>
+                    <div class="card-cost">${policy.cost}</div>
+                    <div class="card-effect">${policy.effect}</div>
+                `;
+                card.onclick = () => playPolicyCard(i);
+                container.appendChild(card);
+            });
+            
+            document.getElementById('policySection').style.display = 'block';
+        }
+
+        function playPolicyCard(cardIndex) {
+            const player = gameState.players[gameState.currentPlayer];
+            
+            if (cardIndex === 0) {
+                updateStat(gameState.currentPlayer, 'gdp', Math.max(0, player.gdp - 4));
+                updateStat(gameState.currentPlayer, 'approval', Math.max(0, player.approval - 2));
+                updateStat(gameState.currentPlayer, 'emissions', Math.max(0, player.emissions - 3));
+                showMessage(`${player.name} played Solar Farm! -3 Emissions`);
+            } else if (cardIndex === 1) {
+                updateStat(gameState.currentPlayer, 'gdp', Math.max(0, player.gdp - 2));
+                updateStat(gameState.currentPlayer, 'approval', Math.max(0, player.approval - 3));
+                updateStat(gameState.currentPlayer, 'emissions', Math.max(0, player.emissions - 4));
+                showMessage(`${player.name} played Carbon Tax! -4 Emissions`);
+            } else {
+                updateStat(gameState.currentPlayer, 'gdp', Math.max(0, player.gdp - 3));
+                updateStat(gameState.currentPlayer, 'approval', Math.max(0, player.approval - 1));
+                updateStat(gameState.currentPlayer, 'emissions', Math.max(0, player.emissions - 2));
+                updateStat(gameState.currentPlayer, 'environment', Math.min(10, player.environment + 2));
+                showMessage(`${player.name} played Green Subsidy! -2 Emissions, +2 Environment`);
+            }
+            
+            document.getElementById('policySection').style.display = 'none';
+            
+            gameState.currentPlayer++;
+            
+            if (gameState.currentPlayer < gameState.players.length) {
+                setTimeout(() => {
+                    showMessage(`${gameState.players[gameState.currentPlayer].name}'s turn to play a policy card`);
+                    renderPlayers();
+                    showPolicyCards();
+                }, 1000);
+            } else {
+                setTimeout(() => {
+                    gameState.phase = 4;
+                    document.getElementById('actionBtn').style.display = 'block';
+                    document.getElementById('actionBtn').textContent = 'Calculate Emissions';
+                    showMessage('All players have acted. Click to tally emissions.');
+                    renderPlayers();
+                }, 1000);
+            }
+        }
+
+        function tallyEmissions() {
+            let totalEmissions = 0;
+            gameState.players.forEach(p => totalEmissions += p.emissions);
+            
+            gameState.ozoneLayer -= totalEmissions;
+            
+            if (gameState.ozoneLayer <= 0) {
+                gameState.temperature += 0.1;
+                gameState.ozoneLayer = 20;
+                showMessage(`Ozone layer depleted! Temperature increased to ${gameState.temperature.toFixed(1)}°C. Layer reset to 20.`);
+            } else {
+                showMessage(`Total emissions: ${totalEmissions}. Ozone layer: ${gameState.ozoneLayer}/20`);
+            }
+            
+            updateGlobalStats();
+            
+            setTimeout(() => {
+                if (gameState.temperature >= 1.5) {
+                    endGame(false);
+                } else if (gameState.round >= gameState.maxRounds) {
+                    endGame(true);
+                } else {
+                    gameState.phase = 5;
+                    document.getElementById('actionBtn').textContent = 'Next Round';
+                }
+            }, 2000);
+        }
+
+        function endGame(survived) {
+            const gameOverDiv = document.getElementById('gameOver');
+            const title = document.getElementById('gameOverTitle');
+            const message = document.getElementById('gameOverMessage');
+            
+            if (!survived) {
+                title.textContent = 'Climate Catastrophe!';
+                title.style.color = '#ff6b6b';
+                message.innerHTML = `
+                    <div style="font-size: 1.5em; margin: 20px 0;">
+                        Temperature reached ${gameState.temperature.toFixed(1)}°C<br>
+                        <span style="color: #ff6b6b; font-weight: bold;">ALL PLAYERS LOSE</span>
+                    </div>
+                    <div style="font-size: 1.2em; opacity: 0.8;">
+                        The planet has become uninhabitable.<br>
+                        Cooperation was key to survival.
+                    </div>
+                `;
+            } else {
+                const winner = gameState.players.reduce((max, p) => 
+                    (p.gdp + p.environment + p.approval) > (max.gdp + max.environment + max.approval) ? p : max
+                );
+                
+                title.textContent = 'Victory!';
+                title.style.color = '#4CAF50';
+                message.innerHTML = `
+                    <div style="font-size: 1.3em; margin: 20px 0;">
+                        Final Temperature: ${gameState.temperature.toFixed(1)}°C
+                    </div>
+                    <div class="winner-name">${winner.name} Wins!</div>
+                    <div style="font-size: 1.2em;">
+                        Sustainability Score: ${winner.gdp + winner.environment + winner.approval}<br>
+                        <span style="font-size: 0.9em; opacity: 0.8;">
+                            (GDP: ${winner.gdp} + ENV: ${winner.environment} + APP: ${winner.approval})
+                        </span>
+                    </div>
+                `;
+            }
+            
+            gameOverDiv.classList.add('show');
+        }
+
+        function nextAction() {
+            if (!gameState.gameStarted) {
+                gameState.gameStarted = true;
+                renderPlayers();
+                updateGlobalStats();
+                gameState.phase = 1;
+                showPhase('Phase 1: Disaster Card');
+                showMessage('A disaster strikes! All countries are affected.');
+                showDisasterCard();
+                document.getElementById('actionBtn').textContent = 'Reveal Grace Card';
+                return;
+            }
+            
+            if (gameState.phase === 1) {
+                gameState.phase = 2;
+                showPhase('Phase 2: Grace Card');
+                showMessage('A grace event provides some relief');
+                showGraceCard();
+                document.getElementById('actionBtn').textContent = 'Player Actions';
+                return;
+            }
+            
+            if (gameState.phase === 2) {
+                gameState.phase = 3;
+                gameState.currentPlayer = 0;
+                showPhase('Phase 3: Player Actions');
+                document.getElementById('eventCards').style.display = 'none';
+                showMessage(`${gameState.players[0].name}'s turn to play a policy card`);
+                renderPlayers();
+                showPolicyCards();
+                document.getElementById('actionBtn').style.display = 'none';
+                return;
+            }
+            
+            if (gameState.phase === 4) {
+                showPhase('Phase 4: Emissions Tally');
+                tallyEmissions();
+                document.getElementById('actionBtn').style.display = 'block';
+                return;
+            }
+            
+            if (gameState.phase === 5) {
+                gameState.round++;
+                gameState.phase = 1;
+                updateGlobalStats();
+                showPhase('Phase 1: Disaster Card');
+                showMessage(`Round ${gameState.round}: A new disaster strikes!`);
+                showDisasterCard();
+                document.getElementById('actionBtn').textContent = 'Reveal Grace Card';
+                return;
+            }
+        }
+    </script>
+    
+    <div class="container">
+        <!-- Home Screen -->
+        <div class="screen active" id="homeScreen">
+            <div class="home-screen">
+                <h1 class="home-title">Climate Crisis Game</h1>
+                <p class="home-subtitle">A Strategic Climate Negotiation Simulation</p>
+                
+                <div class="player-selection">
+                    <h2>Select Number of Players</h2>
+                    <div class="player-count-display" id="playerCount">4</div>
+                    <div class="slider-container">
+                        <input type="range" min="2" max="4" value="4" class="player-slider" id="playerSlider">
+                        <div class="slider-labels">
+                            <span>2</span>
+                            <span>3</span>
+                            <span>4</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <button class="start-game-btn" id="startBtn" onclick="handleStartGame()">Start Game</button>
+            </div>
+        </div>
+
+        <!-- Stats Screen -->
+        <div class="screen" id="statsScreen">
+            <div class="stats-screen">
+                <h2 class="stats-title">Starting Statistics</h2>
+                <div class="stats-grid" id="statsGrid"></div>
+                <button class="continue-btn" onclick="continueToGame()">Continue to Game</button>
+            </div>
+        </div>
+
+        <!-- Game Screen -->
+        <div class="screen" id="gameScreen">
+            <header>
+                <h1>Climate Crisis Game</h1>
+                <div class="round-tracker" id="roundTracker">
+                    <div class="round-cell start">START</div>
+                    <div class="round-cell round current">R1</div>
+                    <div class="round-cell round">R2</div>
+                    <div class="round-cell round">R3</div>
+                    <div class="round-cell round">R4</div>
+                    <div class="round-cell round">R5</div>
+                    <div class="round-cell round">R6</div>
+                    <div class="round-cell round">R7</div>
+                    <div class="round-cell round">R8</div>
+                    <div class="round-cell round">R9</div>
+                    <div class="round-cell round">R10</div>
+                    <div class="round-cell end">END</div>
+                </div>
+            </header>
+
+            <div class="global-board">
+                <div class="temp-gauge">
+                    <div class="temp-display" id="tempDisplay">1.0°C</div>
+                    <div class="temp-bar">
+                        <div class="temp-fill" id="tempFill" style="width: 0%"></div>
+                    </div>
+                    <div style="font-size: 0.9em; opacity: 0.8;">Critical Threshold: 1.5°C</div>
+                </div>
+                
+                <div class="ozone-display">
+                    <div style="font-size: 1.2em; margin-bottom: 10px;">Ozone Layer</div>
+                    <div class="ozone-chart">
+                        <div class="ozone-circle" id="ozoneCircle">
+                            <div class="ozone-inner">
+                                <div class="ozone-value" id="ozoneValue">20</div>
+                                <div class="ozone-label">/ 20</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div style="font-size: 0.8em; opacity: 0.8;">Emissions Accumulator</div>
+                </div>
+            </div>
+
+            <div class="message" id="message">
+                Click "Start Round" to begin
+            </div>
+
+            <div class="phase-indicator" id="phaseIndicator"></div>
+
+            <div class="cards-section" id="eventCards" style="display: none;">
+                <div class="cards-title">Event Cards This Round</div>
+                <div class="cards-container" id="eventCardsContainer"></div>
+            </div>
+
+            <div class="players-grid" id="playersGrid"></div>
+
+            <div class="cards-section" id="policySection" style="display: none;">
+                <div class="cards-title">Available Policy Cards (Click to Play)</div>
+                <div class="cards-container" id="policyCards"></div>
+            </div>
+
+            <div class="controls">
+                <button class="btn" id="actionBtn" onclick="nextAction()">Start Round</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="game-over" id="gameOver">
+        <h2 id="gameOverTitle">Game Over!</h2>
+        <div id="gameOverMessage"></div>
+    </div>
+
+    <script>
+        const selectedPlayerCount = 4;
+        
+        const allCountries = [
+            { name: 'China', country: 'CN', gdp: 6, environment: 5, approval: 7, emissions: 8 },
+            { name: 'America', country: 'US', gdp: 8, environment: 4, approval: 6, emissions: 7 },
+            { name: 'Russia', country: 'RU', gdp: 5, environment: 6, approval: 5, emissions: 9 },
+            { name: 'India', country: 'IN', gdp: 4, environment: 7, approval: 8, emissions: 6 }
+        ];
+
+        const gameState = {
+            round: 1,
+            maxRounds: 2,
+            temperature: 1.0,
+            ozoneLayer: 20,
+            phase: 0,
+            currentPlayer: 0,
+            players: [],
+            gameStarted: false
+        };
+
+    <script>
+        const selectedPlayerCount = 4;
+        
+        const allCountries = [
+            { name: 'China', country: 'CN', gdp: 6, environment: 5, approval: 7, emissions: 8 },
+            { name: 'America', country: 'US', gdp: 8, environment: 4, approval: 6, emissions: 7 },
+            { name: 'Russia', country: 'RU', gdp: 5, environment: 6, approval: 5, emissions: 9 },
+            { name: 'India', country: 'IN', gdp: 4, environment: 7, approval: 8, emissions: 6 }
+        ];
+
+        const gameState = {
+            round: 1,
+            maxRounds: 2,
+            temperature: 1.0,
+            ozoneLayer: 20,
+            phase: 0,
+            currentPlayer: 0,
+            players: [],
+            gameStarted: false
+        };
+
+        function handleStartGame() {
+            // Set up players (all 4)
+            gameState.players = allCountries.map(c => ({...c}));
+            
+            document.getElementById('homeScreen').classList.remove('active');
+            document.getElementById('statsScreen').classList.add('active');
+            
+            const grid = document.getElementById('statsGrid');
+            grid.innerHTML = '';
+            
+            allCountries.forEach((country, index) => {
+                const card = document.createElement('div');
+                card.className = 'country-stats';
+                card.id = `country-${index}`;
+                card.innerHTML = `
+                    <div class="country-header">
+                        <div class="country-name">${country.name}</div>
+                    </div>
+                    <div class="country-stat-grid">
+                        <div class="country-stat-box">
+                            <div class="country-stat-label">GDP</div>
+                            <div class="country-stat-value" id="stat-gdp-${index}">${country.gdp}</div>
+                        </div>
+                        <div class="country-stat-box">
+                            <div class="country-stat-label">Environment</div>
+                            <div class="country-stat-value" id="stat-env-${index}">${country.environment}</div>
+                        </div>
+                        <div class="country-stat-box">
+                            <div class="country-stat-label">Approval</div>
+                            <div class="country-stat-value" id="stat-app-${index}">${country.approval}</div>
+                        </div>
+                        <div class="country-stat-box">
+                            <div class="country-stat-label">Emissions</div>
+                            <div class="country-stat-value" id="stat-emis-${index}">${country.emissions}</div>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+
+            animateRandomStats();
+        }
+
+        // Slider updates display but doesn't affect game
+        document.addEventListener('DOMContentLoaded', function() {
+            const slider = document.getElementById('playerSlider');
+            slider.addEventListener('input', function() {
+                document.getElementById('playerCount').textContent = slider.value;
+            });
+        });
+
+        function startGame() {
+            // Set up players (all 4)
+            gameState.players = allCountries.map(c => ({...c}));
+            
+            document.getElementById('homeScreen').classList.remove('active');
+            document.getElementById('statsScreen').classList.add('active');
+            
+            const grid = document.getElementById('statsGrid');
+            grid.innerHTML = '';
+            
+            allCountries.forEach((country, index) => {
+                const card = document.createElement('div');
+                card.className = 'country-stats';
+                card.id = `country-${index}`;
+                card.innerHTML = `
+                    <div class="country-header">
+                        <div class="country-name">${country.name}</div>
+                    </div>
+                    <div class="country-stat-grid">
+                        <div class="country-stat-box">
+                            <div class="country-stat-label">GDP</div>
+                            <div class="country-stat-value" id="stat-gdp-${index}">${country.gdp}</div>
+                        </div>
+                        <div class="country-stat-box">
+                            <div class="country-stat-label">Environment</div>
+                            <div class="country-stat-value" id="stat-env-${index}">${country.environment}</div>
+                        </div>
+                        <div class="country-stat-box">
+                            <div class="country-stat-label">Approval</div>
+                            <div class="country-stat-value" id="stat-app-${index}">${country.approval}</div>
+                        </div>
+                        <div class="country-stat-box">
+                            <div class="country-stat-label">Emissions</div>
+                            <div class="country-stat-value" id="stat-emis-${index}">${country.emissions}</div>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+
+            animateRandomStats();
+        }
+
+        function animateRandomStats() {
+            let iterations = 0;
+            const maxIterations = 20;
+            
+            const interval = setInterval(() => {
+                for (let i = 0; i < 4; i++) {
+                    const card = document.getElementById(`country-${i}`);
+                    card.classList.add('randomizing');
+                    
+                    setTimeout(() => {
+                        card.classList.remove('randomizing');
+                    }, 100);
+                    
+                    if (iterations < maxIterations - 1) {
+                        document.getElementById(`stat-gdp-${i}`).textContent = Math.floor(Math.random() * 10);
+                        document.getElementById(`stat-env-${i}`).textContent = Math.floor(Math.random() * 10);
+                        document.getElementById(`stat-app-${i}`).textContent = Math.floor(Math.random() * 10);
+                        document.getElementById(`stat-emis-${i}`).textContent = Math.floor(Math.random() * 10);
+                    } else {
+                        document.getElementById(`stat-gdp-${i}`).textContent = allCountries[i].gdp;
+                        document.getElementById(`stat-env-${i}`).textContent = allCountries[i].environment;
+                        document.getElementById(`stat-app-${i}`).textContent = allCountries[i].approval;
+                        document.getElementById(`stat-emis-${i}`).textContent = allCountries[i].emissions;
+                    }
+                }
+                
+                iterations++;
+                if (iterations >= maxIterations) {
+                    clearInterval(interval);
+                }
+            }, 100);
+        }
+
+        function continueToGame() {
+            document.getElementById('statsScreen').classList.remove('active');
+            document.getElementById('gameScreen').classList.add('active');
+            
+            renderPlayers();
+            updateGlobalStats();
+        }
+
+        function showStatsScreen() {
+            document.getElementById('homeScreen').classList.remove('active');
+            document.getElementById('statsScreen').classList.add('active');
+            
+            const grid = document.getElementById('statsGrid');
+            grid.innerHTML = '';
+            
+            allCountries.forEach((country, index) => {
+                const isActive = index < selectedPlayerCount;
+                const card = document.createElement('div');
+                card.className = `country-stats ${!isActive ? 'inactive' : ''}`;
+                card.id = `country-${index}`;
+                card.innerHTML = `
+                    <div class="country-header">
+                        <div class="country-name">${country.name}</div>
+                    </div>
+                    <div class="country-stat-grid">
+                        <div class="country-stat-box">
+                            <div class="country-stat-label">GDP</div>
+                            <div class="country-stat-value" id="stat-gdp-${index}">${country.gdp}</div>
+                        </div>
+                        <div class="country-stat-box">
+                            <div class="country-stat-label">Environment</div>
+                            <div class="country-stat-value" id="stat-env-${index}">${country.environment}</div>
+                        </div>
+                        <div class="country-stat-box">
+                            <div class="country-stat-label">Approval</div>
+                            <div class="country-stat-value" id="stat-app-${index}">${country.approval}</div>
+                        </div>
+                        <div class="country-stat-box">
+                            <div class="country-stat-label">Emissions</div>
+                            <div class="country-stat-value" id="stat-emis-${index}">${country.emissions}</div>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+
+            // Animate randomization effect
+            if (selectedPlayerCount > 0) {
+                animateRandomStats();
+            }
+        }
+
+        function animateRandomStats() {
+            let iterations = 0;
+            const maxIterations = 20;
+            
+            const interval = setInterval(() => {
+                for (let i = 0; i < selectedPlayerCount; i++) {
+                    const card = document.getElementById(`country-${i}`);
+                    card.classList.add('randomizing');
+                    
+                    setTimeout(() => {
+                        card.classList.remove('randomizing');
+                    }, 100);
+                    
+                    // Show random numbers during animation
+                    if (iterations < maxIterations - 1) {
+                        document.getElementById(`stat-gdp-${i}`).textContent = Math.floor(Math.random() * 10);
+                        document.getElementById(`stat-env-${i}`).textContent = Math.floor(Math.random() * 10);
+                        document.getElementById(`stat-app-${i}`).textContent = Math.floor(Math.random() * 10);
+                        document.getElementById(`stat-emis-${i}`).textContent = Math.floor(Math.random() * 10);
+                    } else {
+                        // Show final values
+                        document.getElementById(`stat-gdp-${i}`).textContent = allCountries[i].gdp;
+                        document.getElementById(`stat-env-${i}`).textContent = allCountries[i].environment;
+                        document.getElementById(`stat-app-${i}`).textContent = allCountries[i].approval;
+                        document.getElementById(`stat-emis-${i}`).textContent = allCountries[i].emissions;
+                    }
+                }
+                
+                iterations++;
+                if (iterations >= maxIterations) {
+                    clearInterval(interval);
+                }
+            }, 100);
+        }
+
+        function startGame() {
+            // Set up players based on selection
+            gameState.players = allCountries.slice(0, selectedPlayerCount).map(c => ({...c}));
+            
+            document.getElementById('statsScreen').classList.remove('active');
+            document.getElementById('gameScreen').classList.add('active');
+            
+            renderPlayers();
+            updateGlobalStats();
+        }
+
+        function updateRoundTracker() {
+            const rounds = document.querySelectorAll('.round-cell.round');
+            rounds.forEach((cell, index) => {
+                const roundNum = index + 1;
+                cell.classList.remove('current', 'completed');
+                
+                if (roundNum < gameState.round) {
+                    cell.classList.add('completed');
+                } else if (roundNum === gameState.round) {
+                    cell.classList.add('current');
+                }
+            });
+        }
+
+        function renderPlayers() {
+            const grid = document.getElementById('playersGrid');
+            grid.innerHTML = '';
+            
+            allCountries.forEach((country, index) => {
+                const player = gameState.players[index];
+                const sustainability = player.gdp + player.environment + player.approval;
+                const isActive = index === gameState.currentPlayer && gameState.phase === 3;
+                
+                const board = document.createElement('div');
+                board.className = `player-board ${isActive ? 'active' : ''}`;
+                board.innerHTML = `
+                    <div class="player-header">
+                        <div class="player-name">
+                            <span>${country.name}</span>
+                        </div>
+                        <div class="sustainability-score">★ ${sustainability}</div>
+                    </div>
+                    <div class="stat-grid">
+                        <div class="stat">
+                            <div class="stat-label">GDP</div>
+                            <div class="stat-value">
+                                <span id="gdp-${index}">${player.gdp}</span>
+                                <span class="stat-change" id="gdp-change-${index}"></span>
+                            </div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-label">Environment</div>
+                            <div class="stat-value">
+                                <span id="env-${index}">${player.environment}</span>
+                                <span class="stat-change" id="env-change-${index}"></span>
+                            </div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-label">Approval</div>
+                            <div class="stat-value">
+                                <span id="app-${index}">${player.approval}</span>
+                                <span class="stat-change" id="app-change-${index}"></span>
